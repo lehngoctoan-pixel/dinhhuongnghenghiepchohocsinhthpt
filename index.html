@@ -341,6 +341,35 @@ header h1 {
     </style>
 </head>
 <body>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyCT5U3I6TDe9soSVQRu4Ar-BrqBxmc6EJc",
+    authDomain: "toanle-49c80.firebaseapp.com",
+    projectId: "toanle-49c80",
+    storageBucket: "toanle-49c80.firebasestorage.app",
+    messagingSenderId: "716368350542",
+    appId: "1:716368350542:web:13eac8f82f6753df23221f",
+    measurementId: "G-C5N4CBVXDV"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+    <script>
+    db.collection("users").add({
+        name: "toanle",
+        age: 18
+         });
+     </script>
 
    <header>
     <div class="logo">
