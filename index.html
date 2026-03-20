@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Định Hướng Nghề Nghiệp Cho Học Sinh THPT</title>
+    <script src="database.js"></script>
+    <style>
+        :root {
+            --primary-color: #5eead4; /* Màu xanh logo */
+            --secondary-color: #f87171; /* Màu thanh đỏ */
+            --bg-color: #f8fafc;
+            --dark-blue: #1e293b;
+            --accent-blue: #3b82f6;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            margin: 0; 
+            background: var(--bg-color); 
+            color: var(--dark-blue);
+            line-height: 1.6;
+        }
+
+        /* --- Header & Navigation --- */
+       header { 
+    padding: 10px 5%; 
+    background: white; 
+    display: flex; 
+    align-items: center; 
+    /* Không dùng gap lớn nếu muốn sát, để gap khoảng 10px là vừa đẹp */
+    gap: 10px; 
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+        .logo { 
+    width: 60px; 
+    height: 60px; 
+    flex-shrink: 0; /* Giữ logo không bị bẹp */
+    display: flex;
+    align-items: center;
+}
+        header h1 { 
+    margin: 0; /* Xóa sạch lề mặc định của h1 */
+    padding: 0;
+    font-size: 1.3rem; 
+    color: var(--dark-blue);
+    line-height: 1; /* Giúp chữ cân bằng với logo */
+}
+        nav.red-bar { 
+            background: var(--secondary-color); 
+            display: flex; 
+            flex-wrap: wrap; 
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 12px rgba(248, 113, 113, 0.2);
+        }
+        .red-bar button { 
+            background: none; border: none; color: white; 
+            padding: 15px 25px; cursor: pointer; font-weight: 700; 
+            flex: 1; min-width: 140px; transition: 0.3s;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        .red-bar button:hover { background: rgba(0,0,0,0.15); }
+
+       /* --- Layout Fix --- */
+.main-container { 
+    display: grid; 
+    grid-template-columns: 260px 1fr 260px; 
+    gap: 20px; 
+    padding: 20px 5%; 
+    max-width: 1600px; 
+    margin: auto;
+    min-height: 80vh; /* Đảm bảo luôn có chiều cao tối thiểu */
+}
+
+.content-area { 
+    background: white; 
+    padding: 25px; 
+    border-radius: 16px; 
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    height: fit-content; /* Quan trọng: Giúp khung trắng dài theo nội dung */
+}
+
+/* Sửa lỗi section bị ẩn không chiếm diện tích */
+section.hidden { display: none !important; }
+
+/* Responsive cho thiết bị di động */
+@media (max-width: 1100px) {
+    .main-container { 
+        grid-template-columns: 1fr; 
+    }
+    .sidebar { display: none; }
+}
+
+        /* --- Sidebar & News Items --- */
+        .sidebar h3 { 
+            font-size: 1.1rem; border-bottom: 3px solid var(--primary-color); 
+            padding-bottom: 8px; margin-bottom: 20px; color: #0f172a;
+        }
+        .news-item { 
+            font-size: 0.9rem; margin-bottom: 15px; 
+            padding: 10px; border-radius: 8px;
+            background: #f1f5f9; cursor: pointer; transition: 0.2s;
+        }
+        .news-item:hover { background: #e2e8f0; color: var(--secondary-color); }
+
+        /* --- Home/News Section --- */
+        .news-article { margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .news-article h3 { color: var(--accent-blue); margin-top: 0; }
+        .news-date { font-size: 0.8rem; color: #94a3b8; }
+
+        /* --- Holland Quiz --- */
+        .quiz-intro { text-align: center; padding: 40px 20px; }
+        .quiz-intro h2 { font-size: 2rem; color: var(--secondary-color); }
+        .question-card {
+            background: #fff; border: 1px solid #e2e8f0;
+            padding: 15px; border-radius: 12px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 15px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .question-card:hover { border-color: var(--primary-color); background: #f0fdfa; }
+        .question-card input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary-color); }
+
+        /* --- AI Search & Schools --- */
+        .filter-section {
+            background: #eff6ff; padding: 20px; border-radius: 12px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px; margin-bottom: 25px;
+        }
+        .filter-section select, .filter-section input {
+            padding: 12px; border: 1px solid #bfdbfe; border-radius: 8px; outline: none;
+        }
+        .school-card {
+            border: 1px solid #e2e8f0; padding: 20px; border-radius: 12px;
+            margin-bottom: 15px; transition: 0.3s;
+        }
+        .school-link { color: #059669; text-decoration: none; font-weight: bold; }
+
+        /* --- Feedback Form --- */
+        .feedback-form { display: flex; flex-direction: column; gap: 15px; max-width: 600px; margin: auto; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .feedback-form input, .feedback-form textarea { padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+        
+        .btn-submit {
+            background: var(--primary-color); color: white;
+            padding: 15px 30px; border: none; border-radius: 12px;
+            font-weight: 800; cursor: pointer; transition: 0.3s;
+        }
+        .btn-submit:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .hidden { display: none; }
+        footer { 
+    background: var(--dark-blue); 
+    color: white; 
+    padding: 40px; 
+    text-align: center; 
+    margin-top: 40px;
+    width: 100%; /* Đảm bảo trải dài hết màn hình */
+    clear: both; /* Cắt bỏ mọi hiệu ứng tràn từ phía trên */
+    position: relative;
+    z-index: 10;
+}
+
+.main-container {
+    min-height: calc(100vh - 200px); /* Giúp trang không bị hụt khi ít nội dung */
+}
+        /* --- News Ticker Bar --- */
+.ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    background: var(--dark-blue);
+    color: white;
+    padding: 10px 0;
+    margin-bottom: 20px;
+}
+
+.ticker {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker 40s linear infinite;
+}
+
+.ticker:hover {
+    animation-play-state: paused; /* Dừng lại khi di chuột vào để dễ đọc */
+}
+
+.ticker-item {
+    padding: 0 40px;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.ticker-item span {
+    color: var(--primary-color);
+    margin-right: 10px;
+    font-weight: 900;
+}
+
+@keyframes ticker {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+/* AI Assistant Styling */
+#ai-assistant {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    color: white;
+    padding: 20px;
+    border-radius: 16px;
+    margin-top: 20px;
+    border-left: 8px solid var(--primary-color);
+}
+
+.ai-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.pulse-icon {
+    width: 12px;
+    height: 12px;
+    background: #10b981;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.ai-result-box {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    border: 1px dashed rgba(255,255,255,0.3);
+}
+
+.btn-ai {
+    background: var(--primary-color);
+    color: var(--dark-blue);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+/* Career Roadmap Styling */
+.roadmap-container {
+    margin-top: 20px;
+    padding: 20px;
+    background: #fdfdfd;
+    border: 2px solid var(--accent-blue);
+    border-radius: 15px;
+    position: relative;
+}
+
+.step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 20px;
+    position: relative;
+    padding-left: 20px;
+}
+
+.step-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: -20px;
+    width: 2px; background: var(--accent-blue);
+}
+
+.step-card:last-child::before { display: none; }
+
+.step-number {
+    background: var(--accent-blue);
+    color: white;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; flex-shrink: 0;
+    z-index: 2;
+}
+
+.step-content {
+    background: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    width: 100%;
+}
+@keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+header { 
+    padding: 15px 5%; 
+    background: white; 
+    display: flex; 
+    align-items: center; 
+    gap: 20px; /* Tạo khoảng cách giữa logo và chữ */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.header-text {
+    display: flex;
+    flex-direction: column; /* Ép tiêu đề và slogan xếp hàng dọc */
+    justify-content: center;
+}
+
+header h1 { 
+    margin: 0; 
+    font-size: 1.6rem; 
+    color: var(--dark-blue);
+    line-height: 1.2;
+}
+
+.slogan {
+    margin: 5px 0 0 0; /* Khoảng cách nhỏ phía trên slogan */
+    font-size: 0.95rem;
+    color: #64748b;
+}
+#ai-assistant {
+    background: #ffffff;
+    border: 2px solid var(--accent-blue);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1);
+}
+
+.ai-result-box {
+    background: #eff6ff;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 5px solid var(--accent-blue);
+    font-size: 1.1rem;
+    color: #1e40af;
+}
+    </style>
+</head>
+<body>
+
+   <header>
+    <div class="logo">
+        <img src="623815391_1897580301128642_6224646625521238773_n.png" alt="Logo" style="height: 100%; width: auto; display: block;">
+    </div>
+    <div class="header-text">
+        <h1>ĐỊNH HƯỚNG NGHỀ NGHIỆP CHO HỌC SINH</h1>
+        <p class="slogan"><i>"Hành trình vạn dặm bắt đầu từ bước chân đầu tiên" - Lão Tử</i></p>
+    </div>
+</header>
+    <nav class="red-bar">
+    <button onclick="navTo('home')">🏠 TRANG CHỦ</button>
+    <button onclick="navTo('quiz')">📝 BÀI KHẢO SÁT</button>
+    <button onclick="navTo('ai')" style="background: #fef08a; color: #854d0e; border: 2px solid #eab308; font-weight: bold;">✨ TRỢ LÝ AI</button> 
+    <button onclick="navTo('schools')">🔍 TRA CỨU TRƯỜNG</button>
+    <button onclick="navTo('feedback')">HÒM THƯ GÓP Ý</button>
+</nav>
+    <div class="ticker-wrap">
+    <div class="ticker">
+        <div class="ticker-item"><span>🔔</span> Ngành CNTT tiếp tục thiếu nhân lực chất lượng cao trong 5 năm tới.</div>
+        <div class="ticker-item"><span>🎓</span> Tuyển sinh 2026: Phương án 2+2 chính thức được áp dụng.</div>
+        <div class="ticker-item"><span>📘</span> Lưu ý: Học bạ 3 năm chiếm 50% trọng số xét tốt nghiệp.</div>
+        <div class="ticker-item"><span>⭐</span> Ngành học HOT: Công nghệ Bán dẫn và Logistics đang dẫn đầu xu hướng.</div>
+        <div class="ticker-item"><span>⚠️</span> Cảnh báo: Điểm liệt (≤ 1.0) sẽ khiến thí sinh trượt tốt nghiệp ngay lập tức.</div>
+        <div class="ticker-item"><span>🔔</span> Ngành CNTT tiếp tục thiếu nhân lực chất lượng cao trong 5 năm tới.</div>
+        <div class="ticker-item"><span>🎓</span> Tuyển sinh 2026: Phương án 2+2 chính thức được áp dụng.</div>
+    </div>
+</div>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <h3>Bản tin điện tử</h3>
+            <div class="news-item">● Thông báo tuyển sinh mới nhất 2026</div>
+            <div class="news-item">● Cập nhật lịch thi khảo sát tháng 2</div>
+            <div class="news-item">● Tin tức giáo dục nổi bật tuần qua</div>
+        </aside>
+
+        <main class="content-area">
+            <section id="section-home">
+    <h2>Tin Tức & Sự Kiện Nổi Bật 2026</h2>
+    <div id="news-container">
+        <article class="news-article">
+            <span class="news-date">🔔 Tin Nóng</span>
+            <h3>Ngành CNTT tiếp tục thiếu nhân lực chất lượng cao</h3>
+            <p>Nhu cầu về nhân sự AI và An ninh mạng tăng 25% so với năm ngoái. Đây là cơ hội lớn cho các học sinh khối tự nhiên.</p>
+            <a href="https://huongnghiep.edu.vn" target="_blank">Tìm hiểu về ngành IT</a>
+        </article>
+
+        <article class="news-article">
+            <span class="news-date">🎓 Tuyển Sinh</span>
+            <h3>Thông tin tuyển sinh Đại học năm 2026</h3>
+            <p>Phương án 2+2 chính thức được áp dụng. Tăng chỉ tiêu cho các kỳ thi Đánh giá năng lực.</p>
+            <a href="https://moet.gov.vn" target="_blank">Xem thông báo từ Bộ GD&ĐT</a>
+        </article>
+
+        </div>
+</section>
+
+            <section id="section-quiz" class="hidden">
+                <div id="quiz-intro" class="quiz-intro">
+                    <h2>Khám Phá Bản Thân</h2>
+                    <p>Bài trắc nghiệm Holland giúp bạn tìm ra nhóm ngành nghề phù hợp nhất dựa trên tính cách và sở thích cá nhân.</p>
+                    <button class="btn-submit" onclick="startQuiz()">BẮT ĐẦU KHẢO SÁT</button>
+                </div>
+
+                <div id="quiz-container" class="hidden">
+                    <h3 id="group-title"></h3>
+                    <div id="questions-list"></div>
+                    <div style="display:flex; justify-content: space-between; margin-top:20px;">
+                        <button id="btn-prev" class="btn-submit" style="background:#64748b" onclick="prevStep()">Quay lại</button>
+                        <button id="btn-next" class="btn-submit" onclick="nextStep()">Tiếp theo</button>
+                    </div>
+                </div>
+
+                <div id="quiz-result" class="hidden">
+                    <h2 style="color:var(--secondary-color)">Kết Quả Của Bạn</h2>
+                    <div id="result-content"></div>
+                    <button class="btn-submit" style="margin-top:20px" onclick="navTo('schools')">Tìm trường phù hợp ngay</button>
+                </div>
+            </section>
+
+            <section id="section-schools" class="hidden">
+                <h2>Tra cứu Đại học</h2>
+                <div class="filter-section">
+                    <select id="filter-region">
+                        <option value="">Tất cả miền</option>
+                        <option value="bac">Miền Bắc</option>
+                        <option value="trung">Miền Trung & Tây Nguyên</option>
+                        <option value="nam">Miền Nam</option>
+                        <option value="tay">Miền Tây (ĐBSCL)</option>
+                    </select>
+                    <select id="filter-major">
+                        <option value="">Tất cả ngành</option>
+                        <option value="Kỹ thuật">Kỹ thuật</option>
+                        <option value="Kinh tế">Kinh tế</option>
+                        <option value="Y Dược">Y Dược</option>
+                        <option value="Sư phạm">Sư phạm</option>
+                    </select>
+                    <input type="text" id="filter-sub" placeholder="Khối thi (VD: A00)">
+                    <button class="btn-submit" onclick="aiSearch()">TÌM KIẾM</button>
+                </div>
+                <div id="school-results"></div>
+            </section>
+            <section id="section-ai" class="hidden">
+    <div id="ai-assistant" style="background: white; border: 2px solid #3b82f6; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+            <div style="width: 15px; height: 15px; background: #10b981; border-radius: 50%; box-shadow: 0 0 10px #10b981;"></div>
+            <strong style="font-size: 1.2rem; color: #1e3a8a;">HỆ THỐNG CHUYÊN GIA AI (STEM 12C1)</strong>
+        </div>
+        
+        <div id="ai-content">
+            <p>🤖 <b>Chào sếp!</b> Tôi đã sẵn sàng phân tích lộ trình sự nghiệp dựa trên kết quả trắc nghiệm Holland và điểm số của sếp.</p>
+            <button onclick="runAIDiagnosis()" style="background: #3b82f6; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                KÍCH HOẠT AI PHÂN TÍCH
+            </button>
+        </div>
+
+        <div id="ai-analysis-result" class="hidden" style="margin-top: 20px; padding: 20px; background: #f0f9ff; border-left: 5px solid #3b82f6; border-radius: 8px;">
+            <div id="ai-report-content" style="line-height: 1.6; font-size: 1.05rem; color: #1e40af;">
+                </div>
+        </div>
+    </div>
+</section>
+
+             <section id="section-feedback" class="hidden">
+    <div style="max-width: 600px; margin: auto;">
+        <h2 style="text-align: center; color: var(--dark-blue); margin-bottom: 10px;">Hòm Thư Góp Ý</h2>
+        <p style="text-align: center; color: #64748b; margin-bottom: 30px;">
+            Ý kiến của bạn giúp chúng tôi hoàn thiện hệ thống tốt hơn.
+        </p>
+        
+        <form action="https://formspree.io/f/xjgreazn" method="POST" id="feedback-form" style="display: flex; flex-direction: column; gap: 15px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <input type="text" name="name" placeholder="Họ và tên" required 
+                    style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none;">
+                <input type="email" name="_replyto" placeholder="Email liên hệ" required 
+                    style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none;">
+            </div>
+            <textarea name="message" placeholder="Nội dung góp ý của bạn..." required rows="5" 
+                style="padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; font-family: inherit;"></textarea>
+            
+            <button type="submit" class="btn-submit" style="width: 100%; padding: 15px;">GỬI Ý KIẾN NGAY</button>
+        </form>
+    </div>
+</section>
+            <section id="section-calc" class="hidden">
+    <h2>Công Cụ Tính Điểm Xét Tốt Nghiệp 2026</h2>
+    <div class="filter-section" style="display: block;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+                <h4 style="margin-top:0; color: #3b82f6;">📍 ĐIỂM THI (2+2)</h4>
+                <input type="number" id="t-toan" placeholder="Điểm Toán" style="width:90%; margin-bottom:10px;">
+                <input type="number" id="t-van" placeholder="Điểm Văn" style="width:90%; margin-bottom:10px;">
+                <input type="number" id="t-m1" placeholder="Môn tự chọn 1" style="width:90%; margin-bottom:10px;">
+                <input type="number" id="t-m2" placeholder="Môn tự chọn 2" style="width:90%;">
+            </div>
+            <div>
+                <h4 style="margin-top:0; color: #3b82f6;">📖 HỌC BẠ & ƯU TIÊN</h4>
+                <input type="number" id="hb-10" placeholder="GPA Lớp 10" style="width:90%; margin-bottom:10px;">
+                <input type="number" id="hb-11" placeholder="GPA Lớp 11" style="width:90%; margin-bottom:10px;">
+                <input type="number" id="hb-12" placeholder="GPA Lớp 12" style="width:90%; margin-bottom:10px;">
+                <input type="number" id="t-ut" placeholder="Điểm ưu tiên" style="width:90%;">
+            </div>
+        </div>
+        <button class="btn-submit" style="margin-top:15px; width:100%" onclick="tinhTotNghiep()">TÍNH KẾT QUẢ</button>
+    </div>
+    <div id="result-tn" style="margin-top: 20px; text-align: center; font-weight: bold;"></div>
+</section>
+
+<section id="section-calendar" class="hidden">
+    <h2>Lịch Tuyển Sinh Dự Kiến 2026</h2>
+    <div class="school-card" style="background: #fff4f4; border-left: 5px solid #f87171;">
+        <ul style="text-align: left; line-height: 2;">
+            <li><strong>Tháng 3 - 4:</strong> Đăng ký thi Đánh giá năng lực (HSA, APT...).</li>
+            <li><strong>Tháng 5:</strong> Đăng ký dự thi Tốt nghiệp THPT.</li>
+            <li><strong>Tháng 6:</strong> Diễn ra kỳ thi chính thức (2 môn bắt buộc + 2 tự chọn).</li>
+            <li><strong>Tháng 7:</strong> Công bố điểm và xét tuyển ĐH theo tỷ lệ 50% thi - 50% học bạ.</li>
+        </ul>
+    </div>
+</section>
+   <section id="ai-section">
+            <div id="ai-assistant">
+                <div class="ai-status">
+                    <div class="pulse-icon"></div>
+                    <strong>TRỢ LÝ HƯỚNG NGHIỆP AI (STEM 12C1)</strong>
+                </div>
+                <div id="ai-content">
+                    <p>Chào bạn! Hãy hoàn thành <b>Bài khảo sát Holland</b> và <b>Tính điểm tốt nghiệp</b> để AI phân tích lộ trình sự nghiệp dành riêng cho bạn.</p>
+                    <button class="btn-ai" onclick="runAIDiagnosis()">PHÂN TÍCH LỘ TRÌNH NGAY</button>
+                </div>
+                <div id="ai-analysis-result" class="hidden" style="margin-top:15px;">
+                    <div class="ai-result-box" id="ai-report"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-roadmap" class="hidden">
+            <h2 style="text-align: center; color: var(--accent-blue);">🗺️ LỘ TRÌNH SỰ NGHIỆP TƯƠNG LAI</h2>
+            <p style="text-align: center; font-style: italic;">AI xây dựng lộ trình dựa trên kết quả trắc nghiệm và năng lực của bạn</p>
+            <div id="roadmap-viewer" class="roadmap-container">
+                </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-submit" onclick="window.print()">IN LỘ TRÌNH (PDF)</button>
+            </div>
+        </section>
+    </main> <aside class="sidebar">
+        <h3>Tiện ích</h3>
+        <div class="news-item" onclick="navTo('calendar')">● Lịch công tác tuyển sinh</div>
+        <div class="news-item" onclick="navTo('schools')">● Tra cứu điểm chuẩn</div>
+        <div class="news-item" onclick="navTo('calc')">● Tính điểm tốt nghiệp</div>
+    </aside>
+</div>
+ <footer>
+    <div class="footer-section contact">
+                <h4>LIÊN HỆ DỰ ÁN</h4>
+                <p>📧 Email: stemtin12c1k25@gmail.com</p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            &copy; Dự án STEM Tin học 12C1-K25 - All Rights Reserved.
+        </div>
+</footer>
+</main> 
+<script>
+        // 1. Hàm điều hướng chuẩn - Click là hiện
+function navTo(tab) {
+    // Ẩn tất cả các section có trong main
+    const allSections = document.querySelectorAll('main section');
+    allSections.forEach(s => s.classList.add('hidden'));
+
+    // Hiện section được chọn
+    const target = document.getElementById('section-' + tab);
+    if (target) {
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+// 2. Hàm xử lý AI - Phán cực căng
+function runAIDiagnosis() {
+    const reportDiv = document.getElementById('ai-analysis-result');
+    const contentDiv = document.getElementById('ai-report-content');
+    
+    // Lấy điểm cao nhất từ trắc nghiệm Holland (Giả sử biến userScores đã có)
+    const sorted = Object.entries(userScores).sort((a,b) => b[1] - a[1]);
+    const topId = sorted[0][1] > 0 ? sorted[0][0] : "Chưa có dữ liệu";
+
+    reportDiv.classList.remove('hidden');
+    contentDiv.innerHTML = "⏳ AI đang kết nối dữ liệu và quét database tuyển sinh...";
+
+    setTimeout(() => {
+        let advice = "";
+        if(topId === "Chưa có dữ liệu") {
+            advice = "⚠️ <b>Thông báo:</b> Sếp cần hoàn thành Bài khảo sát Holland trước thì em mới 'phán' chuẩn được ạ!";
+        } else {
+            const careers = {
+                'R': 'Kỹ thuật, Công nghệ ô tô, Điện tử',
+                'I': 'IT, Khoa học dữ liệu, AI, Y sinh',
+                'A': 'Thiết kế, Kiến trúc, Truyền thông',
+                'S': 'Sư phạm, Tâm lý, Y tế',
+                'E': 'Quản trị kinh doanh, Luật, Marketing',
+                'C': 'Kế toán, Tài chính, Ngân hàng'
+            };
+            advice = `🚀 <b>Kết quả phân tích:</b> Tố chất của sếp rất mạnh về nhóm <b>${careers[topId]}</b>. <br><br> 
+                      💡 <b>Lời khuyên:</b> Với mức điểm hiện tại, sếp nên tập trung xét tuyển các trường Top như Bách Khoa hoặc Kinh Tế. Hãy nhấn vào mục <b>TRA CỨU TRƯỜNG</b> để xem danh sách cụ thể!`;
+        }
+        contentDiv.innerHTML = advice;
+    }, 1500);
+}
+
+function searchUniversity() {
+    const region = document.getElementById('region-select').value;
+    const major = document.getElementById('major-input').value.toLowerCase();
+    const sub = document.getElementById('sub-input').value.toUpperCase();
+    const resultsDiv = document.getElementById('school-results');
+
+    resultsDiv.innerHTML = '<p>🔍 AI đang lọc dữ liệu từ database...</p>';
+
+    setTimeout(() => {
+        // universityData được lấy từ file database.js sếp đã nhúng
+        const filtered = universityData.filter(u => {
+            const matchRegion = !region || u.city.includes(region === "Bac" ? "Hà Nội" : region === "Trung" ? "Đà Nẵng" : "TP. HCM");
+            const matchMajor = !major || u.major.toLowerCase().includes(major);
+            const matchSub = !sub || u.sub.includes(sub);
+            return matchRegion && matchMajor && matchSub;
+        });
+
+        if (filtered.length > 0) {
+            resultsDiv.innerHTML = filtered.slice(0, 20).map(u => `
+                <div class="school-card" style="border: 1px solid #ddd; padding: 10px; border-radius: 10px; margin-bottom: 10px; background: #fff;">
+                    <h4 style="margin: 0; color: #065f46;">${u.name}</h4>
+                    <p style="font-size: 0.9rem; margin: 5px 0;">📍 ${u.city} | 📚 Khối: ${u.sub}</p>
+                    <p style="font-weight: bold; color: #dc2626;">Điểm chuẩn: ${u.score}</p>
+                    <a href="https://${u.link}" target="_blank" style="font-size: 0.8rem; color: #2563eb;">🌐 Website trường</a>
+                </div>
+            `).join('');
+        } else {
+            resultsDiv.innerHTML = '<p>❌ Không tìm thấy trường nào phù hợp. Sếp hãy thử lại nhé!</p>';
+        }
+    }, 500);
+}
+
+        // --- DỮ LIỆU BÀI KHẢO SÁT HOLLAND ---
+        const hollandData = [
+            { id: 'R', name: 'Kỹ thuật (Realistic)', questions: ["Thích sửa chữa đồ điện tử", "Thích làm việc ngoài trời", "Thích vận hành máy móc", "Thích làm đồ mộc", "Thích sự tỉ mỉ cơ khí"] },
+            { id: 'I', name: 'Nghiên cứu (Investigative)', questions: ["Thích giải bài toán khó", "Thích tìm hiểu khoa học", "Thích làm thí nghiệm", "Thích phân tích dữ liệu", "Thích quan sát suy luận"] },
+            { id: 'A', name: 'Nghệ thuật (Artistic)', questions: ["Thích vẽ tranh/thiết kế", "Thích chơi nhạc cụ/hát", "Thích viết văn/thơ", "Thích diễn xuất", "Thích thủ công mỹ thuật"] },
+            { id: 'S', name: 'Xã hội (Social)', questions: ["Thích giúp đỡ người khác", "Thích dạy học", "Thích công việc tình nguyện", "Thích lắng nghe tâm sự", "Thích làm việc nhóm"] },
+            { id: 'E', name: 'Kinh doanh (Enterprising)', questions: ["Thích lãnh đạo nhóm", "Thích thuyết phục người khác", "Thích kinh doanh/buôn bán", "Thích lập dự án", "Thích sự cạnh tranh"] },
+            { id: 'C', name: 'Nghiệp vụ (Conventional)', questions: ["Thích quản lý hồ sơ", "Thích sự ngăn nắp", "Thích làm việc với con số", "Thích tuân thủ quy trình", "Thích lập bảng biểu"] }
+        ];
+        let currentStep = 0;
+        let userScores = { R:0, I:0, A:0, S:0, E:0, C:0 };
+
+        function startQuiz() {
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            showStep();
+        }
+        function showStep() {
+            const group = hollandData[currentStep];
+            document.getElementById('group-title').innerText = "Nhóm: " + group.name;
+            document.getElementById('questions-list').innerHTML = group.questions.map(q => `
+                <div style="margin:10px 0"><input type="checkbox" class="q-chk"> ${q}</div>
+            `).join('');
+        }
+        function nextStep() {
+            const checked = document.querySelectorAll('.q-chk:checked').length;
+            userScores[hollandData[currentStep].id] = checked;
+            if (currentStep < hollandData.length - 1) {
+                currentStep++;
+                showStep();
+            } else {
+                showResult();
+            }
+        }
+       function showResult() {
+    document.getElementById('quiz-container').classList.add('hidden');
+    const resultDiv = document.getElementById('quiz-result');
+    resultDiv.classList.remove('hidden');
+
+    // Sắp xếp tìm nhóm có điểm cao nhất
+    const sorted = Object.entries(userScores).sort((a, b) => b[1] - a[1]);
+    const topGroupId = sorted[0][0];
+    const topGroup = hollandData.find(h => h.id === topGroupId);
+
+    // Định nghĩa nhóm ngành và tổ hợp môn tương ứng cho từng mã Holland
+    const recommendations = {
+        'R': {
+            majors: "Kỹ thuật, Công nghệ thông tin, Cơ khí, Xây dựng, Giao thông vận tải",
+            subjects: "A00 (Toán, Lý, Hóa), A01 (Toán, Lý, Anh)"
+        },
+        'I': {
+            majors: "Khoa học tự nhiên, Y Dược, Nghiên cứu khoa học, Phân tích dữ liệu",
+            subjects: "A00 (Toán, Lý, Hóa), B00 (Toán, Hóa, Sinh)"
+        },
+        'A': {
+            majors: "Thiết kế đồ họa, Kiến trúc, Truyền thông đa phương tiện, Ngôn ngữ, Nghệ thuật",
+            subjects: "V00, H00, D01 (Toán, Văn, Anh), C00 (Văn, Sử, Địa)"
+        },
+        'S': {
+            majors: "Sư phạm, Tâm lý học, Công tác xã hội, Y tá/Điều dưỡng, Quản trị nhân sự",
+            subjects: "C00 (Văn, Sử, Địa), D01 (Toán, Văn, Anh), B00 (Toán, Hóa, Sinh)"
+        },
+        'E': {
+            majors: "Quản trị kinh doanh, Marketing, Luật, Tài chính ngân hàng, Kinh tế quốc tế",
+            subjects: "A01 (Toán, Lý, Anh), D01 (Toán, Văn, Anh), D07 (Toán, Hóa, Anh)"
+        },
+        'C': {
+            majors: "Kế toán, Kiểm toán, Quản lý hành chính, Tài chính, Lưu trữ văn phòng",
+            subjects: "A00, A01, D01 (Toán, Văn, Anh)"
+        }
+    };
+
+    const info = recommendations[topGroupId];
+
+    // Hiển thị kết quả chi tiết
+    resultDiv.innerHTML = `
+        <div style="background: #f0fdfa; padding: 25px; border-radius: 16px; border: 2px solid var(--primary-color);">
+            <h2 style="color: var(--dark-blue); margin-top: 0;">Kết Quả Trắc Nghiệm</h2>
+            <p style="font-size: 1.2rem;">Nhóm tính cách nổi bật: <strong style="color: var(--secondary-color);">${topGroup.name}</strong></p>
+            
+            <div style="margin-top: 20px; text-align: left;">
+                <p>🎯 <strong>Nhóm ngành phù hợp:</strong> ${info.majors}</p>
+                <p>📚 <strong>Tổ hợp môn xét tuyển gợi ý:</strong> <span style="background: #ffe4e6; padding: 2px 8px; border-radius: 4px; color: #b91c1c; font-weight: bold;">${info.subjects}</span></p>
+                <p style="font-style: italic; color: #64748b; font-size: 0.9rem; margin-top: 15px;">
+                    * Lưu ý: Kết quả này dựa trên sở thích cá nhân tại thời điểm làm khảo sát. Bạn nên kết hợp với năng lực học tập để chọn khối thi chính xác nhất.
+                </p>
+            </div>
+            
+            <button class="btn-submit" style="margin-top: 25px; width: 100%;" onclick="navTo('schools')">
+                TÌM TRƯỜNG CÓ KHỐI THI NÀY NGAY
+            </button>
+        </div>
+    `;
+}
+        // --- HÀM TÌM KIẾM ĐÃ SỬA THEO MIỀN ---
+        function aiSearch() {
+            const regionSelected = document.getElementById('filter-region').value;
+            const major = document.getElementById('filter-major').value;
+            const sub = document.getElementById('filter-sub').value.trim().toUpperCase();
+            const resultsDiv = document.getElementById('school-results');
+
+            // Định nghĩa danh sách tỉnh thuộc từng miền để khớp với database.js
+            const regionMap = {
+                "bac": ["Hà Nội", "Thái Nguyên", "Phú Thọ", "Bắc Ninh", "Hải Phòng"],
+                "trung": ["Đà Nẵng", "Huế", "Nghệ An", "Thanh Hóa", "Bình Định", "Khánh Hòa", "Lâm Đồng", "Đắk Lắk"],
+                "nam": ["Hồ Chí Minh", "Bình Dương", "Đồng Nai", "Vũng Tàu"],
+                "tay": ["Cần Thơ", "Vĩnh Long", "Trà Vinh", "An Giang", "Đồng Tháp", "Tiền Giang", "Kiên Giang", "Bạc Liêu"]
+            };
+
+            resultsDiv.innerHTML = '<p>Đang quét dữ liệu...</p>';
+
+            setTimeout(() => {
+                const filtered = universityData.filter(u => {
+                    // Lọc theo miền
+                    const matchRegion = regionSelected === "" || 
+                        (regionMap[regionSelected] && regionMap[regionSelected].some(city => u.city.includes(city)));
+                    
+                    // Lọc theo ngành
+                    const matchMajor = major === "" || u.major === major;
+                    
+                    // Lọc theo khối thi
+                    const matchSub = sub === "" || u.sub.toUpperCase().includes(sub);
+
+                    return matchRegion && matchMajor && matchSub;
+                });
+
+                if (filtered.length > 0) {
+                    const displayLimit = filtered.slice(0, 30);
+                    resultsDiv.innerHTML = displayLimit.map(u => `
+                        <div class="school-card">
+                            <h4>${u.name}</h4>
+                            <p>📍 ${u.city} | 📚 Khối: ${u.sub}</p>
+                            <p>🎯 Điểm: <span style="color:red; font-weight:bold">${u.score}</span></p>
+                            <a href="https://${u.link}" target="_blank" style="color:#059669; font-weight:bold; text-decoration:none">🌐 Website</a>
+                        </div>
+                    `).join('');
+                } else {
+                    resultsDiv.innerHTML = '<p>Không tìm thấy kết quả phù hợp.</p>';
+                }
+            }, 300);
+        }
+        function tinhTotNghiep() {
+    // Lấy giá trị từ các input
+    const toan = parseFloat(document.getElementById('t-toan').value) || 0;
+    const van = parseFloat(document.getElementById('t-van').value) || 0;
+    const m1 = parseFloat(document.getElementById('t-m1').value) || 0;
+    const m2 = parseFloat(document.getElementById('t-m2').value) || 0;
+    
+    const hb10 = parseFloat(document.getElementById('hb-10').value) || 0;
+    const hb11 = parseFloat(document.getElementById('hb-11').value) || 0;
+    const hb12 = parseFloat(document.getElementById('hb-12').value) || 0;
+    const ut = parseFloat(document.getElementById('t-ut').value) || 0;
+
+    // Kiểm tra điểm liệt (<= 1.0)
+    if ([toan, van, m1, m2].some(score => score <= 1 && score > 0)) {
+        document.getElementById('result-tn').innerHTML = `<span style="color:red">CẢNH BÁO: Bạn có môn dưới 1.0 điểm. Nguy cơ trượt tốt nghiệp rất cao!</span>`;
+        return;
+    }
+
+    // Công thức dự kiến 2026: (Trung bình thi * 50%) + (Trung bình học bạ 3 năm * 50%) + Điểm ưu tiên
+    const tbThi = (toan + van + m1 + m2) / 4;
+    const tbHocBa = (hb10 + hb11 + hb12) / 3;
+    const ketQua = (tbThi * 0.5) + (tbHocBa * 0.5) + ut;
+
+    const resultBox = document.getElementById('result-tn');
+    if (ketQua >= 5.0) {
+        resultBox.innerHTML = `<div style="color:#059669; background:#d1fae5; padding:15px; border-radius:10px;">
+            🎉 Dự kiến ĐẬU TỐT NGHIỆP: ${ketQua.toFixed(2)} điểm
+        </div>`;
+    } else {
+        resultBox.innerHTML = `<div style="color:#dc2626; background:#fee2e2; padding:15px; border-radius:10px;">
+            ⚠️ Dự kiến CHƯA ĐẠT: ${ketQua.toFixed(2)} điểm (Cần tối thiểu 5.0)
+        </div>`;
+    }
+}
+function runAIDiagnosis() {
+    const reportDiv = document.getElementById('ai-report');
+    const analysisBox = document.getElementById('ai-analysis-result');
+    const roadmapViewer = document.getElementById('roadmap-viewer');
+    
+    analysisBox.classList.remove('hidden');
+    reportDiv.innerHTML = "⌛ AI đang phân tích dữ liệu cá nhân của bạn...";
+
+    setTimeout(() => {
+        // Lấy kết quả từ Holland (giả định đã làm bài test)
+        const sorted = Object.entries(userScores).sort((a, b) => b[1] - a[1]);
+        const topId = sorted[0][1] > 0 ? sorted[0][0] : "I"; // Mặc định I nếu chưa làm test
+
+        const careerPaths = {
+            'R': { title: "Kỹ sư Công nghệ/Sản xuất", steps: ["Nắm vững Toán/Lý", "Học chứng chỉ Nghề/Autocad", "Thực tập tại xưởng/Lab", "Kỹ sư trưởng"] },
+            'I': { title: "Chuyên gia Dữ liệu/AI", steps: ["Luyện tư duy thuật toán", "Học Python/SQL", "Tham gia dự án Open Source", "Chuyên gia AI/Data Scientist"] },
+            'A': { title: "Creative Director", steps: ["Xây dựng Portfolio", "Học bộ công cụ Adobe", "Làm Freelance Creative", "Giám đốc sáng tạo"] },
+            'S': { title: "Quản trị Nhân sự/Giáo dục", steps: ["Rèn kỹ năng giao tiếp", "Học tâm lý học tổ chức", "Thực tập tại phòng HR", "Trưởng phòng nhân sự"] },
+            'E': { title: "Founder/Startup", steps: ["Học về tài chính", "Xây dựng mạng lưới quan hệ", "Khởi nghiệp dự án nhỏ", "CEO/Nhà điều hành"] },
+            'C': { title: "Chuyên gia Tài chính/Kế toán", steps: ["Học Excel nâng cao", "Lấy chứng chỉ ACCA/CPA", "Làm việc tại Big4", "Giám đốc tài chính (CFO)"] }
+        };
+
+        const path = careerPaths[topId];
+        
+        // Hiển thị báo cáo AI
+        reportDiv.innerHTML = `✅ <b>Phân tích hoàn tất!</b><br>Với tố chất <b>${topId}</b>, bạn có khả năng thành công cao nhất trong lĩnh vực <b>${path.title}</b>.`;
+        
+        // Hiển thị Roadmap
+        navTo('roadmap');
+        roadmapViewer.innerHTML = path.steps.map((step, index) => `
+            <div class="step-card">
+                <div class="step-number">${index + 1}</div>
+                <div class="step-content">${step}</div>
+            </div>
+        `).join('');
+    }, 1500);
+}
+function navTo(tab) {
+    // 1. Ẩn tất cả các section đang có trong main
+    document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+    
+    // 2. Hiện section tương ứng
+    const target = document.getElementById('section-' + tab);
+    if (target) {
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' }); // Cuộn lên đầu trang cho chuyên nghiệp
+    }
+}
+    </script>
+</body>
+</html>
